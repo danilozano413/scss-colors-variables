@@ -7,6 +7,7 @@ const sassGlob = require('gulp-sass-glob');
 
 const paths = {
     src: './index.scss',
+    watch: ['./index.scss', './src/**/*.scss'],
     dest: './css'
 };
 
@@ -14,17 +15,12 @@ const scss = () =>
     gulp
         .src(paths.src)
         .pipe(sassGlob())
-        .pipe(sass().on('error', sass.logError))
-        .pipe(sass({ outputStyle: 'compressed' }))
+        .pipe(sass({ style: 'compressed', silenceDeprecations: ['import'] }).on('error', sass.logError))
         .pipe(postcss([autoprefixer()]))
         .pipe(gulp.dest(paths.dest));
 
+const watch = () => gulp.watch(paths.watch, scss);
+
 exports.scss = scss;
-exports.default = scss;
-
-const watch = () => gulp.watch(paths.src, ['scss']);
-
 exports.watch = watch;
-
-gulp.task('scss', scss);
-gulp.task('watch', watch);
+exports.default = scss;
