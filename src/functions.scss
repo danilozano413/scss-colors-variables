@@ -1,11 +1,31 @@
+@use 'sass:color';
+@use 'sass:map';
+@use 'sass:math';
+@use 'sass:meta';
 @import './variables';
+
+/// Round RGB channels so colors keep being emitted as hex / integer rgb
+/// @access private
+/// @param {Color} $color - color to normalize
+/// @return {Color} Normalized color
+@function _round-color($color) {
+    $color: color.to-space($color, rgb);
+    @return rgba(
+        math.round(color.channel($color, 'red', $space: rgb)),
+        math.round(color.channel($color, 'green', $space: rgb)),
+        math.round(color.channel($color, 'blue', $space: rgb)),
+        color.alpha($color)
+    );
+}
 
 /// Parse color hexadecimal to Rgb
 /// @access public
 /// @param {Color} $color - color to parse
 /// @return {Color} Generated Color
 @function parseRgb($color) {
-    @return #{red($color), green($color), blue($color)};
+    $color: _round-color($color);
+    @return #{color.channel($color, 'red', $space: rgb), color.channel($color, 'green', $space: rgb),
+        color.channel($color, 'blue', $space: rgb)};
 }
 
 /// Slightly lighten a color
@@ -14,7 +34,7 @@
 /// @param {Number} $percentage - percentage of `$color` in returned color
 /// @return {Color} Generated Color
 @function tint($color, $percentage: 15%) {
-    @return mix(white, $color, $percentage);
+    @return _round-color(color.mix(white, $color, $percentage));
 }
 
 /// Slightly darken a color
@@ -23,7 +43,7 @@
 /// @param {Number} $percentage - percentage of `$color` in returned color
 /// @return {Color} Generated Color
 @function shade($color, $percentage: 15%) {
-    @return mix(black, $color, $percentage);
+    @return _round-color(color.mix(black, $color, $percentage));
 }
 
 /// Slightly lighten a color
@@ -32,7 +52,7 @@
 /// @param {Number} $percentage - percentage of `$color` in returned color
 /// @return {Color} Generated Color
 @function light($color, $percentage: 30%) {
-    @return lighten($color, $percentage);
+    @return _round-color(color.adjust($color, $lightness: $percentage, $space: hsl));
 }
 
 /// Slightly darken  a color
@@ -41,7 +61,7 @@
 /// @param {Number} $percentage - percentage of `$color` in returned color
 /// @return {Color}  Generated Color
 @function dark($color, $percentage: 30%) {
-    @return darken($color, $percentage);
+    @return _round-color(color.adjust($color, $lightness: -$percentage, $space: hsl));
 }
 
 /// Slightly soft transparent a color
@@ -50,7 +70,7 @@
 /// @param {Number} $percentage - percentage of `$color` in returned color
 /// @return {Color} Generated Color
 @function opacity($color, $percentage: 0.8) {
-    @return transparentize($color, $percentage);
+    @return _round-color(color.adjust($color, $alpha: -$percentage));
 }
 
 /// Slightly  transparent a color
@@ -59,7 +79,7 @@
 /// @param {Number} $percentage - percentage of `$color` in returned color
 /// @return {Color} Generated Color
 @function trans($color, $percentage: 0.4) {
-    @return transparentize($color, $percentage);
+    @return _round-color(color.adjust($color, $alpha: -$percentage));
 }
 
 /// Slightly  more transparent a color
@@ -68,27 +88,27 @@
 /// @param {Number} $percentage - percentage of `$color` in returned color
 /// @return {Color} Generated Color
 @function lucid($color, $percentage: 0.2) {
-    @return transparentize($color, $percentage);
+    @return _round-color(color.adjust($color, $alpha: -$percentage));
 }
 
 // retrieve color from $colors map ie. `color(primary, base)`
 @function color($color-name, $color-variant: base, $color-schema: light) {
     @if $color-variant == 'base' {
-        @return map-get(map-get(map-get($colors_scheme, $color-schema), 'colors'), $color-name);
+        @return map.get(map.get(map.get($colors_scheme, $color-schema), 'colors'), $color-name);
     } @else {
-        @return call(
-            get-function($color-variant),
-            map-get(map-get(map-get($colors_scheme, $color-schema), 'colors'), $color-name),
-            map-get($colors_config, $color-variant)
+        @return meta.call(
+            meta.get-function($color-variant),
+            map.get(map.get(map.get($colors_scheme, $color-schema), 'colors'), $color-name),
+            map.get($colors_config, $color-variant)
         );
     }
 }
 
 // retrieve color opposed
 @function opposed($color: primary, $color-schema: light) {
-    $opposed_colors: map-get(map-get($colors_scheme, $color-schema), 'opposed');
+    $opposed_colors: map.get(map.get($colors_scheme, $color-schema), 'opposed');
 
-    $opposed: map-get($opposed_colors, 'default');
+    $opposed: map.get($opposed_colors, 'default');
     @each $colorName, $opposedName in $opposed_colors {
         @if ($color == $colorName) {
             $opposed: $opposedName;
@@ -137,5 +157,5 @@
 @function generateSteppedColor($color: '#000000', $opposed: '#ffffff', $index: 0) {
     $percentage: (($index) * 5) * 1%;
 
-    @return mix($color, $opposed, $percentage);
+    @return _round-color(color.mix($color, $opposed, $percentage));
 }
