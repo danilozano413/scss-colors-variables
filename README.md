@@ -321,4 +321,4 @@ your changes.
 
 ## License
 
-See [LICENSE](./LICENSE).
+[GPL-3.0](./LICENSE)

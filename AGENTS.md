@@ -101,5 +101,3 @@ Existing behavior, documented so it is not "fixed" by accident. Changing any of 
   `light` / `dark` palette colors.
 - The default parameters of `opacity()`, `trans()` and `lucid()` in `functions.scss` differ from the amounts in the
   config maps; the config maps are what the generator uses.
-- `package.json` declares the `ISC` license while `LICENSE` contains the GPL-3.0 text. Do not change either without
-  the maintainer's decision.
