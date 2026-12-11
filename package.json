@@ -3,6 +3,14 @@
     "version": "4.0.1",
     "description": "Some utils for set your theming colors as variables",
     "main": "index.scss",
+    "files": [
+        "index.scss",
+        "functions.scss",
+        "variables.scss",
+        "src",
+        "css",
+        "*.md"
+    ],
     "engines": {
         "node": ">=22"
     },
