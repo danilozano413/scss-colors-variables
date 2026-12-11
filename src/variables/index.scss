@@ -1,6 +1,9 @@
-@import './variables_light';
-@import './variables_dark';
-@import './variables_contrast';
+@forward './variables_light';
+@forward './variables_dark';
+@forward './variables_contrast';
+@use './variables_light' as *;
+@use './variables_dark' as *;
+@use './variables_contrast' as *;
 
 // color variable map
 $colors_scheme: (

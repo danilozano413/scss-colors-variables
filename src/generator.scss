@@ -1,5 +1,24 @@
+@use 'sass:color';
 @use 'sass:map';
-@import './functions';
+@use 'sass:string';
+@use './variables' as *;
+@use './functions' as *;
+
+/// Shortest CSS notation of a color: `#rrggbb` or `rgba(r,g,b,.a)`
+/// @access private
+/// @param {Color} $color - color to serialize
+/// @return {String} Serialized color
+@function _css($color) {
+    $alpha: color.alpha($color);
+    @if $alpha == 1 {
+        @return string.to-lower-case('#' + string.slice(color.ie-hex-str($color), 4));
+    }
+    $alpha: '#{$alpha}';
+    @if string.slice($alpha, 1, 2) == '0.' {
+        $alpha: string.slice($alpha, 2);
+    }
+    @return 'rgba(#{parseRgb($color)},#{$alpha})';
+}
 
 // name of the css variable for a color variant (`base` has no suffix)
 @function _var($name, $config: base) {

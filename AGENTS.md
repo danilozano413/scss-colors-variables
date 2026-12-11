@@ -25,8 +25,9 @@ npm run watch   # rebuild on change
 
 | Path                         | Role                                                                    |
 | ---------------------------- | ----------------------------------------------------------------------- |
-| `index.scss`                 | Package entry (`main`). Imports `src/`                                  |
-| `variables.scss`, `functions.scss` | Root shortcuts consumers import to customize. Keep their paths stable |
+| `index.scss`                 | Package entry (`main`). Forwards `src/`                                 |
+| `variables.scss`, `functions.scss` | Root shortcuts consumers load to customize. Keep their paths stable |
+| `index.import.scss`, `functions.import.scss` | Import-only files for consumers still on `@import` (see rule 4) |
 | `src/variables/`             | Default palettes: one file per scheme plus `index.scss` (`$colors_scheme`) |
 | `src/functions.scss`         | Variant functions, `color()`, `opposed()`, `contrast()`, `stepped()`    |
 | `src/generator.scss`         | Mixins and rules that emit every custom property and helper class       |
@@ -54,9 +55,10 @@ npm run watch   # rebuild on change
    files are consumed by other projects. Do not rename or remove them unless the task explicitly asks for a breaking
    change.
 3. **Keep `!default` on configurable variables** so consumers can override them before importing the library.
-4. **Stay on `@import` for project files.** The override mechanism (import variables, redeclare, import the library)
-   depends on `@import` global scope. Built-in modules (`@use 'sass:color'` etc.) are fine and preferred over
-   deprecated global functions. Migrating to `@use`/`@forward` is a breaking redesign, not a cleanup.
+4. **Project files use the module system (`@use` / `@forward`); never add `@import`.** Consumers customize with
+   `@use 'scss-colors-variables' with (…)`. The legacy flow (import variables, redeclare globals, import the library)
+   must keep working: `index.import.scss` and `functions.import.scss` copy the importer's globals into the modules, so
+   a new configurable variable must be added to both. `_`-prefixed members are private to their file.
 5. **Do not bump `version`** in `package.json` or create tags; releases are done by the maintainer with `np`.
 6. **Do not add dependencies** for small tasks. The package ships no runtime dependencies.
 7. Follow `.prettierrc` (4 spaces, single quotes, 120 columns, no trailing commas) and document public functions with
@@ -72,8 +74,7 @@ There are no tests, so the compiled CSS is the test.
 npm run build && git status --short css/
 ```
 
-- Build must end without Sass errors. The `import` deprecation is silenced in `gulpfile.js`; any other new warning
-  needs attention.
+- Build must end without Sass errors or warnings; no deprecation is silenced in `gulpfile.js`.
 - **Refactor or docs-only change:** `css/index.css` must be unchanged (the build is deterministic).
 - **Behavior change:** inspect the diff and confirm only the intended variables changed:
 
@@ -83,11 +84,13 @@ npm run build && git status --short css/
 
 - **Change touching `generate.js`:** `generate()` without options must equal the unprefixed build of `index.scss`,
   and invalid names, colors or amounts must throw before reaching Sass.
-- **Change touching overrides:** compile a scratch file outside the repo that imports
-  `scss-colors-variables/variables`, redeclares maps, then imports `scss-colors-variables`, and check the output:
+- **Change touching overrides:** compile scratch files outside the repo and check the output, for both flows: one that
+  configures with `@use 'scss-colors-variables' with (…)`, and a legacy one that imports
+  `scss-colors-variables/variables`, redeclares maps, then imports `scss-colors-variables`:
 
     ```bash
-    npx sass --silence-deprecation=import --load-path=<dir containing a scss-colors-variables symlink> scratch.scss
+    npx sass --load-path=<dir containing a scss-colors-variables symlink> scratch.scss
+    npx sass --silence-deprecation=import --load-path=<same dir> legacy.scss
     ```
 
 ## Known quirks
@@ -96,7 +99,8 @@ Existing behavior, documented so it is not "fixed" by accident. Changing any of 
 
 - Variant amounts always come from `$colors_config` (= `$colors_config_light`), for every scheme. The `config` maps of
   the dark and contrast schemes are currently not read.
-- `$colors_dark` has no `!default` (the other maps do).
+- `$colors_base`, `$colors_opposed` and `$colors_config` have no `!default`: they always follow the light scheme and
+  cannot be configured with `with`.
 - `@media (prefers-color-scheme: contrast)` is emitted but is not a valid media value, so the contrast scheme only
   applies through `body.contrast`.
 - Helper classes are generated only for the names in `$colors_base` (the light palette), so `gray` and `purple` from

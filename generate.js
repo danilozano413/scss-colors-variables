@@ -64,7 +64,7 @@ const mapExpression = (base, values, section, scheme) => {
  *
  * @param {object} [options]
  * @param {object} [options.schemes] scheme name -> `{ colors, config, opposed }`, or `false` to leave it out
- * @param {string} [options.importPath] path used to import the library
+ * @param {string} [options.importPath] path used to load the library
  * @returns {string} SCSS source
  */
 function generateScss(options = {}) {
@@ -79,7 +79,7 @@ function generateScss(options = {}) {
         throw new TypeError(`${PACKAGE}: invalid importPath ${JSON.stringify(importPath)}`);
     }
 
-    const lines = [`@use 'sass:map';`, `@import '${importPath}/variables';`];
+    const lines = [`@use 'sass:map';`, `@use '${importPath}/variables' as scv;`];
     const schemeEntries = [];
 
     const names = [...BUILT_IN, ...Object.keys(schemes).filter((name) => !BUILT_IN.includes(name))];
@@ -103,27 +103,34 @@ function generateScss(options = {}) {
         }
 
         if (builtIn) {
-            // redeclare the library maps so its functions see the new values too
+            // reassign the library maps so its functions see the new values too
             for (const section of SECTIONS) {
-                const variable = `$colors_${section === 'colors' ? '' : `${section}_`}${name}`;
+                const variable = `scv.$colors_${section === 'colors' ? '' : `${section}_`}${name}`;
                 if (scheme && scheme[section] !== undefined) {
                     lines.push(`${variable}: ${mapExpression(variable, scheme[section], section, name)};`);
                 }
             }
             lines.push(
-                `$${name}: (colors: $colors_${name}, config: $colors_config_${name}, opposed: $colors_opposed_${name});`
+                `scv.$${name}: (colors: scv.$colors_${name}, config: scv.$colors_config_${name}, opposed: scv.$colors_opposed_${name});`
             );
-            schemeEntries.push(`${key}: $${name}`);
+            schemeEntries.push(`${key}: scv.$${name}`);
         } else {
             // custom schemes start from the light variant amounts and contrast rules
             const colors = mapExpression('', scheme.colors, 'colors', name);
-            const config = mapExpression('$colors_config_light', scheme.config, 'config', name);
-            const opposed = mapExpression('$colors_opposed_light', scheme.opposed, 'opposed', name);
+            const config = mapExpression('scv.$colors_config_light', scheme.config, 'config', name);
+            const opposed = mapExpression('scv.$colors_opposed_light', scheme.opposed, 'opposed', name);
             schemeEntries.push(`${key}: (colors: ${colors}, config: ${config}, opposed: ${opposed})`);
         }
     }
 
-    lines.push(`$colors_scheme: (${schemeEntries.join(', ')});`, `@import '${importPath}';`);
+    lines.push(
+        `scv.$colors_scheme: (${schemeEntries.join(', ')});`,
+        // these maps follow the light scheme and were already computed when the variables were loaded
+        `scv.$colors_base: scv.$colors_light;`,
+        `scv.$colors_opposed: scv.$colors_opposed_light;`,
+        `scv.$colors_config: scv.$colors_config_light;`,
+        `@use '${importPath}';`
+    );
     return lines.join('\n') + '\n';
 }
 
@@ -149,10 +156,9 @@ function generate(options = {}) {
 
     return sass.compileString(source, {
         style,
-        silenceDeprecations: ['import'],
         importers: [
             {
-                // resolve the library imports to this folder, wherever the package is installed
+                // resolve the library modules to this folder, wherever the package is installed
                 findFileUrl(url) {
                     if (url !== PACKAGE && !url.startsWith(`${PACKAGE}/`)) {
                         return null;

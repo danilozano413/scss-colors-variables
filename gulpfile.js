@@ -13,7 +13,7 @@ const paths = {
 const scss = () =>
     gulp
         .src(paths.src)
-        .pipe(sass({ style: 'compressed', silenceDeprecations: ['import'] }).on('error', sass.logError))
+        .pipe(sass({ style: 'compressed' }).on('error', sass.logError))
         .pipe(postcss([autoprefixer()]))
         .pipe(gulp.dest(paths.dest));
 

@@ -1,2 +1,3 @@
-// shortcut to customize
-@import 'src/functions';
+// shortcut to use the functions (and the variables they read)
+@forward 'src/variables';
+@forward 'src/functions';
