@@ -1,118 +1,126 @@
 @use 'sass:map';
 @import './functions';
 
-@mixin colorVariables($name, $scheme: light) {
-    //base
-    --color-#{'' + $name}: #{color($name, 'base', $scheme)};
-    // rgb
-    --color-#{'' + $name}-rgb: #{parseRgb(color($name, 'base', $scheme))};
+// name of the css variable for a color variant (`base` has no suffix)
+@function _var($name, $config: base) {
+    @if $config == base {
+        @return '--color-#{'' + $name}';
+    }
+    @return '--color-#{'' + $name}-#{'' + $config}';
+}
 
-    //contrast
-    --color-#{'' + $name}-contrast: var(
-        --color-#{opposed($name, $scheme)},
-        #{color(opposed($name, $scheme), 'base', $scheme)}
-    );
-    //contrast rgb
-    --color-#{'' + $name}-contrast-rgb: #{parseRgb(color(opposed($name, $scheme), 'base', $scheme))};
+// whether any scheme declares a color with this name
+@function _is-color-name($name) {
+    @if map.has-key($colors_base, $name) {
+        @return true;
+    }
+    @each $scheme, $variables in $colors_scheme {
+        @if map.has-key(map.get($variables, 'colors'), $name) {
+            @return true;
+        }
+    }
+    @return false;
+}
+
+@mixin colorVariables($name, $scheme: light) {
+    $opposed: opposed($name, $scheme);
+    $contrast: color($opposed, 'base', $scheme);
+
+    #{_var($name)}:#{_css(color($name, 'base', $scheme))};
+    #{_var($name)}-rgb:#{parseRgb(color($name, 'base', $scheme))};
+    #{_var($name)}-contrast:#{'var(#{_var($opposed)},#{_css($contrast)})'};
+    #{_var($name)}-contrast-rgb:#{parseRgb($contrast)};
 }
 
 @mixin colorConfigVariables($name, $config: base, $scheme: light) {
-    // variation
-    --color-#{'' + $name}-#{'' + $config}: #{color($name, $config, $scheme)};
-    // rgb
-    --color-#{'' + $name}-#{'' + $config}-rgb: #{parseRgb(color($name, $config, $scheme))};
+    $opposed: opposedConfig($config);
+    $contrast: color($name, $opposed, $scheme);
 
-    //contrast
-    --color-#{'' + $name}-#{'' + $config}-contrast: var(
-        --color-#{'' + $name}-#{opposedConfig($config)},
-        #{color($name, opposedConfig($config), $scheme)}
-    );
-    // contrast rgb
-    --color-#{'' + $name}-#{'' + $config}-contrast-rgb: #{parseRgb(color($name, opposedConfig($config), $scheme))};
+    #{_var($name, $config)}:#{_css(color($name, $config, $scheme))};
+    #{_var($name, $config)}-rgb:#{parseRgb(color($name, $config, $scheme))};
+    #{_var($name, $config)}-contrast:#{'var(#{_var($name, $opposed)},#{_css($contrast)})'};
+    #{_var($name, $config)}-contrast-rgb:#{parseRgb($contrast)};
 }
 
 @mixin colorSteps($name, $scheme: light) {
     @for $index from 0 through 20 {
-        $step: ($index) * 50;
-
-        --color-#{'' + $name}-step-#{'' + $step}: #{stepped($index, $name, $scheme)};
+        #{_var($name)}-step-#{$index * 50}:#{_css(stepped($index, $name, $scheme))};
     }
 }
 
 @mixin colorContent($name, $scheme: light) {
-    //color
     @include colorVariables($name, $scheme);
-    // steps
     @include colorSteps($name, $scheme);
 
-    // configs
-    @each $config, $value in $colors_config {
+    @each $config, $value in map.get($colors_scheme, $scheme, 'config') {
         @include colorConfigVariables($name, $config, $scheme);
     }
 }
 
+@mixin schemeContent($scheme) {
+    @each $name, $color in map.get($colors_scheme, $scheme, 'colors') {
+        @include colorContent($name, $scheme);
+    }
+}
+
+// `:root` and `body.light` share one block when they hold the same colors
+$_root_is_light: map.has-key($colors_scheme, light) and
+    map.keys($colors_base) == map.keys(map.get($colors_scheme, light, 'colors'));
+
+$_root_selector: ':root';
+@if $_root_is_light {
+    $_root_selector: ':root,body.light';
+}
+
 // root color variables
-:root {
+#{$_root_selector} {
     @each $name, $color in $colors_base {
         @include colorContent($name);
     }
 }
-// media theme
-@each $scheme, $variables in $colors_scheme {
-    @media (prefers-color-scheme: #{$scheme}) {
-        body {
-            @each $name, $color in map.get($variables, 'colors') {
-                @include colorContent($name, $scheme);
+
+// media theme (only values that `prefers-color-scheme` can match)
+@each $scheme in (light, dark) {
+    @if map.has-key($colors_scheme, $scheme) {
+        @media (prefers-color-scheme: #{$scheme}) {
+            body {
+                @include schemeContent($scheme);
+            }
+
+            #prefers-color-scheme,
+            meta[name='prefers-color-scheme'] {
+                content: '#{$scheme}';
             }
         }
     }
 }
 
 // theme colors fallback
-body {
-    @each $scheme, $variables in $colors_scheme {
-        &.#{$scheme} {
-            @each $name, $color in map.get($variables, 'colors') {
-                @include colorContent($name, $scheme);
-            }
-        }
-    }
-}
-
-// schemes
 @each $scheme, $variables in $colors_scheme {
-    @media (prefers-color-scheme: #{$scheme}) {
-        #prefers-color-scheme,
-        meta[name='prefers-color-scheme'] {
-            content: '#{$scheme}';
+    @if not($_root_is_light and $scheme == light) {
+        body.#{$scheme} {
+            @include schemeContent($scheme);
         }
     }
 }
-// colors classes
-.color {
-    @each $name, $color in $colors_base {
-        &-#{'' + $name},
-        &--#{'' + $name} {
-            //base
-            --color-base: var(--color-#{'' + $name}, #{color($name)}) !important;
-            // rgb
-            --color-base-rgb: var(--color-#{'' + $name}-rgb, #{parseRgb(color($name))}) !important;
-            //contrast
-            --color-contrast: var(
-                --color-#{'' + $name}-contrast,
-                var(--color-#{opposed($name)}, #{color(opposed($name))})
-            ) !important;
-            //contrast rgb
-            --color-contrast-rgb: var(
-                --color-#{'' + $name}-contrast-rgb,
-                #{parseRgb(color(opposed($name)))}
-            ) !important;
 
-            @each $config, $value in $colors_config {
-                --color-#{'' + $config}: var(
-                    --color-#{'' + $name}-#{'' + $config},
-                    #{color($name, $config)}
-                ) !important;
+// colors classes
+@each $name, $color in $colors_base {
+    $opposed: opposed($name);
+
+    .color-#{'' + $name},
+    .color--#{'' + $name} {
+        --color-base:var(#{_var($name)},#{_css(color($name))})!important;
+        --color-base-rgb:var(#{_var($name)}-rgb,#{parseRgb(color($name))})!important;
+        --color-contrast:var(#{_var($name)}-contrast,var(#{_var($opposed)},#{_css(color($opposed))}))!important;
+        --color-contrast-rgb:var(#{_var($name)}-contrast-rgb,#{parseRgb(color($opposed))})!important;
+
+        // variants live under `--color-base-<variant>`; the short `--color-<variant>` alias is kept
+        // only when it does not shadow a color of the same name (ie. `--color-light`, `--color-dark`)
+        @each $config, $value in $colors_config {
+            --color-base-#{'' + $config}:var(#{_var($name, $config)},#{_css(color($name, $config))})!important;
+            @if not _is-color-name($config) {
+                --color-#{'' + $config}:var(--color-base-#{'' + $config})!important;
             }
         }
     }

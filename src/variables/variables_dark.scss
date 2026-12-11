@@ -10,7 +10,7 @@ $colors_dark: (
     dark: #f4f5f8,
     medium: #989aa2,
     light: #222428
-);
+) !default;
 
 $colors_config_dark: (
     tint: 15%,

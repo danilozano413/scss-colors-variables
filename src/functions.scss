@@ -2,6 +2,7 @@
 @use 'sass:map';
 @use 'sass:math';
 @use 'sass:meta';
+@use 'sass:string';
 @import './variables';
 
 /// Round RGB channels so colors keep being emitted as hex / integer rgb
@@ -21,11 +22,26 @@
 /// Parse color hexadecimal to Rgb
 /// @access public
 /// @param {Color} $color - color to parse
-/// @return {Color} Generated Color
+/// @return {String} Comma separated channels, ie. `56,128,255`
 @function parseRgb($color) {
     $color: _round-color($color);
-    @return #{color.channel($color, 'red', $space: rgb), color.channel($color, 'green', $space: rgb),
-        color.channel($color, 'blue', $space: rgb)};
+    @return '#{color.channel($color, 'red', $space: rgb)},#{color.channel($color, 'green', $space: rgb)},#{color.channel($color, 'blue', $space: rgb)}';
+}
+
+/// Shortest CSS notation of a color: `#rrggbb` or `rgba(r,g,b,.a)`
+/// @access private
+/// @param {Color} $color - color to serialize
+/// @return {String} Serialized color
+@function _css($color) {
+    $alpha: color.alpha($color);
+    @if $alpha == 1 {
+        @return string.to-lower-case('#' + string.slice(color.ie-hex-str($color), 4));
+    }
+    $alpha: '#{$alpha}';
+    @if string.slice($alpha, 1, 2) == '0.' {
+        $alpha: string.slice($alpha, 2);
+    }
+    @return 'rgba(#{parseRgb($color)},#{$alpha})';
 }
 
 /// Slightly lighten a color
@@ -93,50 +109,34 @@
 
 // retrieve color from $colors map ie. `color(primary, base)`
 @function color($color-name, $color-variant: base, $color-schema: light) {
+    $color: map.get($colors_scheme, $color-schema, 'colors', $color-name);
     @if $color-variant == 'base' {
-        @return map.get(map.get(map.get($colors_scheme, $color-schema), 'colors'), $color-name);
-    } @else {
-        @return meta.call(
-            meta.get-function($color-variant),
-            map.get(map.get(map.get($colors_scheme, $color-schema), 'colors'), $color-name),
-            map.get($colors_config, $color-variant)
-        );
+        @return $color;
     }
+    @return meta.call(
+        meta.get-function($color-variant),
+        $color,
+        map.get($colors_scheme, $color-schema, 'config', $color-variant)
+    );
 }
 
 // retrieve color opposed
 @function opposed($color: primary, $color-schema: light) {
-    $opposed_colors: map.get(map.get($colors_scheme, $color-schema), 'opposed');
-
-    $opposed: map.get($opposed_colors, 'default');
-    @each $colorName, $opposedName in $opposed_colors {
-        @if ($color == $colorName) {
-            $opposed: $opposedName;
-        }
-    }
-    @return $opposed;
+    $opposed_colors: map.get($colors_scheme, $color-schema, 'opposed');
+    @return map.get($opposed_colors, $color) or map.get($opposed_colors, 'default');
 }
 
-// retrieve color opposed
+$_opposed_config: (
+    base: shade,
+    dark: shade,
+    light: tint,
+    lucid: trans,
+    trans: opacity
+);
+
+// retrieve variant opposed
 @function opposedConfig($color-variant: base) {
-    @if ($color-variant == 'base') {
-        @return 'shade';
-    } @else if ($color-variant == 'tint') {
-        @return 'base';
-    } @else if ($color-variant == 'shade') {
-        @return 'base';
-    } @else if ($color-variant == 'dark') {
-        @return 'shade';
-    } @else if ($color-variant == 'light') {
-        @return 'tint';
-    } @else if ($color-variant == 'lucid') {
-        @return 'trans';
-    } @else if ($color-variant == 'trans') {
-        @return 'opacity';
-    } @else if ($color-variant == 'opacity') {
-        @return 'base';
-    }
-    @return 'base';
+    @return map.get($_opposed_config, $color-variant) or 'base';
 }
 
 /// Gets contrast color variation
