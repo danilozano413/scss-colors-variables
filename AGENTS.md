@@ -6,8 +6,9 @@ Guidance for AI coding agents working in this repository. Human-oriented docs: [
 ## What this is
 
 `scss-colors-variables` is an npm package of SCSS only. From a few SCSS maps of colors it generates CSS custom
-properties (`--color-{name}`, variants, contrast colors, step scales) for the light, dark and contrast schemes. There
-is no JavaScript runtime code; `gulpfile.js` is only the build.
+properties (`--color-{name}`, variants, contrast colors, step scales) for the light, dark and contrast schemes. The
+only JavaScript shipped is `generate.js`, a Node API that builds an override SCSS file and compiles it with `sass`;
+`gulpfile.js` is only the build.
 
 ## Commands
 
@@ -31,6 +32,7 @@ npm run watch   # rebuild on change
 | `src/functions.scss`         | Variant functions, `color()`, `opposed()`, `contrast()`, `stepped()`    |
 | `src/generator.scss`         | Mixins and rules that emit every custom property and helper class       |
 | `css/index.css`              | **Generated** by the build, but committed and published                 |
+| `generate.js`, `generate.d.ts` | Programmatic API (`generate`, `generateScss`). `sass` is an optional peer dependency |
 | `*_CONFIG_DOC.md`            | Integration docs for Tailwind and Angular Material                      |
 
 ## How generation works
@@ -80,6 +82,8 @@ npm run build && git status --short css/
     git diff --word-diff-regex='[^;{}]+' css/index.css | head -100
     ```
 
+- **Change touching `generate.js`:** `generate()` without options must equal the unprefixed build of `index.scss`,
+  and invalid names, colors or amounts must throw before reaching Sass.
 - **Change touching overrides:** compile scratch files outside the repo and check the output, for both flows: one that
   configures with `@use 'scss-colors-variables' with (…)`, and a legacy one that imports
   `scss-colors-variables/variables`, redeclares maps, then imports `scss-colors-variables`:

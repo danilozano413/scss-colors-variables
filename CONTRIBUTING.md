@@ -58,6 +58,8 @@ src/
     variables_dark.scss    Dark scheme
     variables_contrast.scss  High-contrast scheme
 css/index.css              Compiled output. Generated, but committed and published
+generate.js                Node API: generate the CSS (or the SCSS) from colors given in JavaScript
+generate.d.ts              Types of the Node API
 gulpfile.js                Build: sass + autoprefixer
 ```
 

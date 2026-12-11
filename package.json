@@ -9,6 +9,8 @@
         "functions.scss",
         "functions.import.scss",
         "variables.scss",
+        "generate.js",
+        "generate.d.ts",
         "src",
         "css",
         "*.md"
@@ -36,6 +38,14 @@
         "url": "https://github.com/danilozano413/scss-colors-variables/issues"
     },
     "homepage": "https://github.com/danilozano413/scss-colors-variables#readme",
+    "peerDependencies": {
+        "sass": "^1.80.0"
+    },
+    "peerDependenciesMeta": {
+        "sass": {
+            "optional": true
+        }
+    },
     "devDependencies": {
         "autoprefixer": "^10.7.1",
         "gulp": "^5.0.1",

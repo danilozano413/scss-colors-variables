@@ -21,9 +21,9 @@ Declare your base colors once and get, for every color and every color scheme:
 - [Helper classes](#helper-classes)
 - [Set your colors](#set-your-colors)
 - [SCSS functions](#scss-functions)
+- [Generate from JavaScript](#generate-from-javascript)
 - [Libraries compatibility](#libraries-compatibility)
 - [Contributing](#contributing)
-- [TODO](#todo)
 - [License](#license)
 
 ## Installation
@@ -307,6 +307,67 @@ return the default palette unless that file configures the maps too, with
 | `opacity($color, $amount)`, `trans($color, $amount)`, `lucid($color, $amount)` | `$color` with `$amount` less alpha |
 | `parseRgb($color)`                            | The `r, g, b` channels of `$color`                              |
 
+## Generate from JavaScript
+
+When the colors come from an external source (an API, a JSON file, a CMS…) you can regenerate the variables from Node
+without writing SCSS. The package exposes a small programmatic API that needs [`sass`](https://www.npmjs.com/package/sass)
+installed in your project:
+
+```bash
+npm i sass --save-dev
+```
+
+```js
+const { writeFileSync } = require('node:fs');
+const { generate } = require('scss-colors-variables/generate');
+
+async function build() {
+    const brand = await fetch('https://example.com/brand.json').then((response) => response.json());
+
+    const css = generate({
+        schemes: {
+            light: { colors: { primary: brand.primary, accent: brand.accent } },
+            dark: { colors: { primary: brand.primaryDark } },
+            contrast: false
+        }
+    });
+
+    writeFileSync('colors.css', css);
+}
+
+build();
+```
+
+`generate(options)` returns the CSS as a string; called without options it returns the same CSS as the precompiled
+[`css/index.css`](css/index.css).
+
+| Option    | Default        | Description                                                                |
+| --------- | -------------- | -------------------------------------------------------------------------- |
+| `schemes` | `{}`           | Scheme name → `{ colors, config, opposed }`, or `false` to leave it out    |
+| `style`   | `'compressed'` | Sass output style: `'compressed'` or `'expanded'`                          |
+
+Each key of a scheme matches one of the [configuration maps](#configuration-maps):
+
+- `colors`: color name → CSS color (`'#3880ff'`, `'rgb(56 128 255)'`, `'rebeccapurple'`…)
+- `config`: variant name → amount (`15`, `'15%'`, `0.2`)
+- `opposed`: color name → name of its contrast color (see [opposed colors](#opposed-colors))
+
+For `light`, `dark` and `contrast` the values are **merged** with the library defaults, so you only pass what changes;
+a value of `null` removes that entry. Any other scheme name declares a new scheme: it needs `colors`, takes the light
+variant amounts and contrast rules as defaults, and is applied with `body.{name}`.
+
+Names, colors and amounts are validated before they reach Sass, and `generate` throws a `TypeError` for anything that
+does not look like one, so values loaded from an external source cannot inject SCSS.
+
+If you already have a Sass pipeline, `generateScss(options)` returns the SCSS source instead of compiling it. It takes
+the same `schemes` plus `importPath` (default `'scss-colors-variables'`), the path used to import the library:
+
+```js
+const { generateScss } = require('scss-colors-variables/generate');
+
+writeFileSync('src/colors.scss', generateScss({ schemes: { light: { colors: { primary: '#5260ff' } } } }));
+```
+
 ## Libraries compatibility
 
 - [Tailwindcss](https://tailwindcss.com/) ([See tailwind config doc](./TAILWIND_CONFIG_DOC.md))
@@ -318,10 +379,6 @@ return the default palette unless that file configures the maps too, with
 
 Contributions are welcome. Read the [contribution guide](./CONTRIBUTING.md) to set up the project, build it and send
 your changes.
-
-## TODO
-
-- Add package for regenerate variables with loaded colors from external source
 
 ## License
 
