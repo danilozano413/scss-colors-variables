@@ -9,6 +9,19 @@
     @return '--color-#{'' + $name}-#{'' + $config}';
 }
 
+// whether any scheme declares a color with this name
+@function _is-color-name($name) {
+    @if map.has-key($colors_base, $name) {
+        @return true;
+    }
+    @each $scheme, $variables in $colors_scheme {
+        @if map.has-key(map.get($variables, 'colors'), $name) {
+            @return true;
+        }
+    }
+    @return false;
+}
+
 @mixin colorVariables($name, $scheme: light) {
     $opposed: opposed($name, $scheme);
     $contrast: color($opposed, 'base', $scheme);
@@ -102,8 +115,13 @@ $_root_selector: ':root';
         --color-contrast:var(#{_var($name)}-contrast,var(#{_var($opposed)},#{_css(color($opposed))}))!important;
         --color-contrast-rgb:var(#{_var($name)}-contrast-rgb,#{parseRgb(color($opposed))})!important;
 
+        // variants live under `--color-base-<variant>`; the short `--color-<variant>` alias is kept
+        // only when it does not shadow a color of the same name (ie. `--color-light`, `--color-dark`)
         @each $config, $value in $colors_config {
-            --color-#{'' + $config}:var(#{_var($name, $config)},#{_css(color($name, $config))})!important;
+            --color-base-#{'' + $config}:var(#{_var($name, $config)},#{_css(color($name, $config))})!important;
+            @if not _is-color-name($config) {
+                --color-#{'' + $config}:var(--color-base-#{'' + $config})!important;
+            }
         }
     }
 }
