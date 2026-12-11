@@ -19,8 +19,8 @@ npm run watch   # rebuild on change
 ```
 
 - `npm test` is a placeholder that always exits 1. Do not run it as a check and do not report it as a failure.
-- `npm version <patch|minor|major>` is the release: it rebuilds, tags, pushes and publishes to npm. Never run it, nor
-  `npm publish`.
+- `npm version <patch|minor|major>` is the release: it rebuilds, tags and pushes; the tag starts the `Release`
+  workflow, which publishes to npm and creates the GitHub release. Never run it, nor `npm publish`.
 - Commit messages follow Conventional Commits and are checked by `commitlint` in the husky `commit-msg` hook (types:
   `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `i18n`, `perf`, `refactor`, `revert`, `style`, `test`). Do not skip it
   with `--no-verify`.

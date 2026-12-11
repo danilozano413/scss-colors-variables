@@ -150,5 +150,5 @@ npm version minor
 ```
 
 Use `patch`, `minor` or `major`. `preversion` rebuilds `css/index.css`, npm creates the version commit and tag (with
-the rebuilt CSS), and `postversion` pushes them and publishes to npm. Follow
+the rebuilt CSS), and `postversion` pushes them. The pushed tag starts the `Release` workflow, which publishes to npm and creates the GitHub release. Follow
 [semver](https://semver.org/): a major version for any change in the names or the meaning of the generated variables.
