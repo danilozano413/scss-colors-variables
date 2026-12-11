@@ -113,7 +113,11 @@
     @if $color-variant == 'base' {
         @return $color;
     }
-    @return meta.call(meta.get-function($color-variant), $color, map.get($colors_config, $color-variant));
+    @return meta.call(
+        meta.get-function($color-variant),
+        $color,
+        map.get($colors_scheme, $color-schema, 'config', $color-variant)
+    );
 }
 
 // retrieve color opposed

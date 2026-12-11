@@ -39,7 +39,7 @@
     @include colorVariables($name, $scheme);
     @include colorSteps($name, $scheme);
 
-    @each $config, $value in $colors_config {
+    @each $config, $value in map.get($colors_scheme, $scheme, 'config') {
         @include colorConfigVariables($name, $config, $scheme);
     }
 }
