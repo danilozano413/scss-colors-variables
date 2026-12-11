@@ -29,7 +29,7 @@
         "utils"
     ],
     "author": "Dani Lozano",
-    "license": "ISC",
+    "license": "GPL-3.0-only",
     "bugs": {
         "url": "https://github.com/danilozano413/scss-colors-variables/issues"
     },
