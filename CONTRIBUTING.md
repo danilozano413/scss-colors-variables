@@ -32,11 +32,12 @@ npm ci
 
 ## Commands
 
-| Command           | Description                                                    |
-| ----------------- | -------------------------------------------------------------- |
-| `npm run build`   | Compiles `index.scss` into `css/index.css` (compressed, autoprefixed) |
-| `npm run watch`   | Rebuilds when `index.scss` or a file in `src/` changes         |
-| `npm version <patch\|minor\|major>` | Releases a new version (see [Releasing](#releasing-maintainers)). Maintainers only |
+| Command                             | Description                                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------------------------- |
+| `npm run build`                     | Compiles `index.scss` into `css/index.css` (compressed, autoprefixed)                       |
+| `npm run lint`                      | ESLint on the JavaScript files and the Prettier check. `npm run lint-fix` fixes what it can |
+| `npm run watch`                     | Rebuilds when `index.scss` or a file in `src/` changes                                      |
+| `npm version <patch\|minor\|major>` | Releases a new version (see [Releasing](#releasing-maintainers)). Maintainers only          |
 
 There is no automated test suite: `npm test` is a placeholder that always fails. Changes are verified with the build
 (see [Checking your changes](#checking-your-changes)).
@@ -149,6 +150,6 @@ From an up-to-date `master` with a clean working tree and the build committed:
 npm version minor
 ```
 
-Use `patch`, `minor` or `major`. `preversion` rebuilds `css/index.css`, npm creates the version commit and tag (with
-the rebuilt CSS), and `postversion` pushes them. The pushed tag starts the `Release` workflow, which publishes to npm and creates the GitHub release. Follow
+Use `patch`, `minor` or `major`. `preversion` lints and rebuilds `css/index.css`, `version` regenerates `CHANGELOG.md`, npm
+creates the version commit and tag (with the rebuilt CSS), and `postversion` pushes them. The pushed tag starts the `Release` workflow, which publishes to npm and creates the GitHub release. Follow
 [semver](https://semver.org/): a major version for any change in the names or the meaning of the generated variables.

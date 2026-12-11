@@ -1,0 +1,7 @@
+# Generated output
+css
+CHANGELOG.md
+package-lock.json
+# Custom properties are emitted from interpolations without a space after the colon; Prettier adds one, and that
+# space ends up in the compiled CSS.
+src/generator.scss
