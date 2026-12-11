@@ -10,4 +10,5 @@ truth. Edit that file, not this one, when the project guidance changes.
 - Build and check: `npm run build && git status --short css/`
 - `css/index.css` is generated: never edit it by hand, always commit it rebuilt with the SCSS change.
 - There are no tests (`npm test` always fails by design); the compiled CSS diff is the verification.
-- Never run `npm run release` and never bump the package version.
+- Never run `npm version` or `npm publish` and never bump the package version by hand.
+- Commit messages must pass `commitlint` (Conventional Commits).

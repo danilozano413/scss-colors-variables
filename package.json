@@ -22,7 +22,10 @@
         "test": "echo \"Error: no test specified\" && exit 1",
         "build": "gulp scss",
         "watch": "gulp watch ",
-        "release": "np --no-tests"
+        "prepare": "husky",
+        "preversion": "npm run build",
+        "version": "git add -A css",
+        "postversion": "git push --follow-tags --no-verify && npm publish"
     },
     "repository": {
         "type": "git",
@@ -47,11 +50,14 @@
         }
     },
     "devDependencies": {
+        "@commitlint/cli": "^21.3.0",
+        "@commitlint/config-angular": "^21.3.0",
+        "@commitlint/config-conventional": "^21.3.0",
         "autoprefixer": "^10.7.1",
         "gulp": "^5.0.1",
         "gulp-postcss": "^10.0.0",
         "gulp-sass": "^6.0.1",
-        "np": "^12.1.1",
+        "husky": "^9.1.7",
         "postcss": "^8.5.34",
         "sass": "^1.108.2"
     }

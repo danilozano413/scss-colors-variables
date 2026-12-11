@@ -36,7 +36,7 @@ npm ci
 | ----------------- | -------------------------------------------------------------- |
 | `npm run build`   | Compiles `index.scss` into `css/index.css` (compressed, autoprefixed) |
 | `npm run watch`   | Rebuilds when `index.scss` or a file in `src/` changes         |
-| `npm run release` | Publishes a new version with [np](https://github.com/sindresorhus/np). Maintainers only |
+| `npm version <patch\|minor\|major>` | Releases a new version (see [Releasing](#releasing-maintainers)). Maintainers only |
 
 There is no automated test suite: `npm test` is a placeholder that always fails. Changes are verified with the build
 (see [Checking your changes](#checking-your-changes)).
@@ -137,6 +137,8 @@ Renaming or removing any of them is a breaking change and needs a major version.
 - Keep each pull request focused on one change.
 - Commit the rebuilt `css/index.css` together with the SCSS change: it is published in the package.
 - Do not change the `version` in `package.json`; it is set on release.
+- Write commit messages as [Conventional Commits](https://www.conventionalcommits.org/) (`feat: …`, `fix: …`). A husky
+  `commit-msg` hook checks them with `commitlint` after `npm ci`.
 - Describe what changes in the generated CSS and whether it is a breaking change.
 
 ## Releasing (maintainers)
@@ -144,8 +146,9 @@ Renaming or removing any of them is a breaking change and needs a major version.
 From an up-to-date `master` with a clean working tree and the build committed:
 
 ```bash
-npm run release
+npm version minor
 ```
 
-`np` asks for the new version, creates the version commit and tag, publishes to npm and pushes. Follow
+Use `patch`, `minor` or `major`. `preversion` rebuilds `css/index.css`, npm creates the version commit and tag (with
+the rebuilt CSS), and `postversion` pushes them and publishes to npm. Follow
 [semver](https://semver.org/): a major version for any change in the names or the meaning of the generated variables.

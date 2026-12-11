@@ -19,7 +19,11 @@ npm run watch   # rebuild on change
 ```
 
 - `npm test` is a placeholder that always exits 1. Do not run it as a check and do not report it as a failure.
-- `npm run release` publishes to npm with `np`. Never run it.
+- `npm version <patch|minor|major>` is the release: it rebuilds, tags, pushes and publishes to npm. Never run it, nor
+  `npm publish`.
+- Commit messages follow Conventional Commits and are checked by `commitlint` in the husky `commit-msg` hook (types:
+  `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `i18n`, `perf`, `refactor`, `revert`, `style`, `test`). Do not skip it
+  with `--no-verify`.
 
 ## Layout
 
@@ -59,7 +63,7 @@ npm run watch   # rebuild on change
    `@use 'scss-colors-variables' with (…)`. The legacy flow (import variables, redeclare globals, import the library)
    must keep working: `index.import.scss` and `functions.import.scss` copy the importer's globals into the modules, so
    a new configurable variable must be added to both. `_`-prefixed members are private to their file.
-5. **Do not bump `version`** in `package.json` or create tags; releases are done by the maintainer with `np`.
+5. **Do not bump `version`** in `package.json` or create tags; releases are done by the maintainer with `npm version`.
 6. **Do not add dependencies** for small tasks. The package ships no runtime dependencies.
 7. Follow `.prettierrc` (4 spaces, single quotes, 120 columns, no trailing commas) and document public functions with
    SassDoc `///` comments.
