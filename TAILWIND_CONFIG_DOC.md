@@ -114,14 +114,14 @@ Opacity modifiers (`bg-primary/50`) work out of the box in Tailwind 4.
 
 With any color utility (`bg-`, `text-`, `border-`, `ring-`, `fill-`…):
 
-| Class                                      | Variable used                    |
-| ------------------------------------------ | -------------------------------- |
-| `bg-primary`                               | `--color-primary`                |
-| `text-primary-contrast`                    | `--color-primary-contrast`       |
-| `bg-primary-tint`, `-shade`, `-light`, `-dark` | `--color-primary-{variant}`  |
-| `bg-primary-opacity`, `-trans`, `-lucid`   | `--color-primary-{variant}`      |
-| `bg-primary-0` … `bg-primary-1000`         | `--color-primary-step-{step}`    |
-| `bg-primary/50`                            | `--color-primary` at 50% alpha   |
+| Class                                          | Variable used                  |
+| ---------------------------------------------- | ------------------------------ |
+| `bg-primary`                                   | `--color-primary`              |
+| `text-primary-contrast`                        | `--color-primary-contrast`     |
+| `bg-primary-tint`, `-shade`, `-light`, `-dark` | `--color-primary-{variant}`    |
+| `bg-primary-opacity`, `-trans`, `-lucid`       | `--color-primary-{variant}`    |
+| `bg-primary-0` … `bg-primary-1000`             | `--color-primary-step-{step}`  |
+| `bg-primary/50`                                | `--color-primary` at 50% alpha |
 
 ```html
 <button class="bg-primary text-primary-contrast hover:bg-primary-tint border border-primary-shade">Save</button>

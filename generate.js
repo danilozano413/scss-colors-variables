@@ -148,7 +148,9 @@ function generate(options = {}) {
     try {
         sass = require('sass');
     } catch (error) {
-        throw new Error(`${PACKAGE}: generate() needs the "sass" package. Install it with "npm i sass --save-dev"`);
+        throw new Error(`${PACKAGE}: generate() needs the "sass" package. Install it with "npm i sass --save-dev"`, {
+            cause: error
+        });
     }
 
     const source = generateScss({ ...options, importPath: PACKAGE });

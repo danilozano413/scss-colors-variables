@@ -79,29 +79,29 @@ The default palette has nine colors: `primary`, `secondary`, `tertiary`, `succes
 
 For each color `{name}` the following variables are generated:
 
-| Variable                               | Description                                                      |
-| -------------------------------------- | ---------------------------------------------------------------- |
-| `--color-{name}`                       | Base color                                                       |
-| `--color-{name}-rgb`                   | Base color as `r, g, b` channels, to use inside `rgba()`         |
-| `--color-{name}-contrast`              | Color to use on top of the base color (see [opposed colors](#opposed-colors)) |
-| `--color-{name}-contrast-rgb`          | Contrast color as `r, g, b` channels                             |
-| `--color-{name}-step-{0…1000}`         | Scale in steps of 50, from the contrast color (`0`) to the base color (`1000`) |
-| `--color-{name}-{variant}`             | Variant of the color                                             |
-| `--color-{name}-{variant}-rgb`         | Variant as `r, g, b` channels                                    |
-| `--color-{name}-{variant}-contrast`    | Color to use on top of the variant                               |
-| `--color-{name}-{variant}-contrast-rgb`| Variant contrast as `r, g, b` channels                           |
+| Variable                                | Description                                                                    |
+| --------------------------------------- | ------------------------------------------------------------------------------ |
+| `--color-{name}`                        | Base color                                                                     |
+| `--color-{name}-rgb`                    | Base color as `r, g, b` channels, to use inside `rgba()`                       |
+| `--color-{name}-contrast`               | Color to use on top of the base color (see [opposed colors](#opposed-colors))  |
+| `--color-{name}-contrast-rgb`           | Contrast color as `r, g, b` channels                                           |
+| `--color-{name}-step-{0…1000}`          | Scale in steps of 50, from the contrast color (`0`) to the base color (`1000`) |
+| `--color-{name}-{variant}`              | Variant of the color                                                           |
+| `--color-{name}-{variant}-rgb`          | Variant as `r, g, b` channels                                                  |
+| `--color-{name}-{variant}-contrast`     | Color to use on top of the variant                                             |
+| `--color-{name}-{variant}-contrast-rgb` | Variant contrast as `r, g, b` channels                                         |
 
 ### Variants
 
-| Variant   | Default amount | Effect                                  | Its `-contrast` is |
-| --------- | -------------- | --------------------------------------- | ------------------ |
-| `tint`    | `15%`          | Mixes the color with white              | base color         |
-| `shade`   | `15%`          | Mixes the color with black              | base color         |
-| `light`   | `30%`          | Increases the HSL lightness             | `tint`             |
-| `dark`    | `30%`          | Decreases the HSL lightness             | `shade`            |
-| `opacity` | `0.2`          | Removes alpha (result: 80% opaque)      | base color         |
-| `trans`   | `0.5`          | Removes alpha (result: 50% opaque)      | `opacity`          |
-| `lucid`   | `0.8`          | Removes alpha (result: 20% opaque)      | `trans`            |
+| Variant   | Default amount | Effect                             | Its `-contrast` is |
+| --------- | -------------- | ---------------------------------- | ------------------ |
+| `tint`    | `15%`          | Mixes the color with white         | base color         |
+| `shade`   | `15%`          | Mixes the color with black         | base color         |
+| `light`   | `30%`          | Increases the HSL lightness        | `tint`             |
+| `dark`    | `30%`          | Decreases the HSL lightness        | `shade`            |
+| `opacity` | `0.2`          | Removes alpha (result: 80% opaque) | base color         |
+| `trans`   | `0.5`          | Removes alpha (result: 50% opaque) | `opacity`          |
+| `lucid`   | `0.8`          | Removes alpha (result: 20% opaque) | `trans`            |
 
 Example output for `primary` with the default palette:
 
@@ -129,11 +129,11 @@ Example output for `primary` with the default palette:
 
 Three schemes are included: `light` (default), `dark` and `contrast`.
 
-| Where                                   | Scheme applied                                     |
-| --------------------------------------- | -------------------------------------------------- |
-| `:root`                                 | `light`, always, as the base values                |
-| `@media (prefers-color-scheme: …) body` | `light` or `dark`, following the system preference |
-| `body.light`, `body.dark`, `body.contrast` | The scheme named by the class, forced           |
+| Where                                      | Scheme applied                                     |
+| ------------------------------------------ | -------------------------------------------------- |
+| `:root`                                    | `light`, always, as the base values                |
+| `@media (prefers-color-scheme: …) body`    | `light` or `dark`, following the system preference |
+| `body.light`, `body.dark`, `body.contrast` | The scheme named by the class, forced              |
 
 A class on `<body>` wins over the system preference, so you can build a theme switcher:
 
@@ -163,13 +163,13 @@ const scheme = getComputedStyle(meta).content; // '"light"' or '"dark"'
 Each color of the light palette gets a `.color-{name}` class (also available as `.color--{name}`). The class maps the
 color to generic variables, so a component can be written once and colored with a class:
 
-| Variable                 | Value inside `.color-{name}`     |
-| ------------------------ | -------------------------------- |
-| `--color-base`           | `--color-{name}`                 |
-| `--color-base-rgb`       | `--color-{name}-rgb`             |
-| `--color-contrast`       | `--color-{name}-contrast`        |
-| `--color-contrast-rgb`   | `--color-{name}-contrast-rgb`    |
-| `--color-{variant}`      | `--color-{name}-{variant}`       |
+| Variable               | Value inside `.color-{name}`  |
+| ---------------------- | ----------------------------- |
+| `--color-base`         | `--color-{name}`              |
+| `--color-base-rgb`     | `--color-{name}-rgb`          |
+| `--color-contrast`     | `--color-{name}-contrast`     |
+| `--color-contrast-rgb` | `--color-{name}-contrast-rgb` |
+| `--color-{variant}`    | `--color-{name}-{variant}`    |
 
 ```css
 .badge {
@@ -179,8 +179,7 @@ color to generic variables, so a component can be written once and colored with 
 ```
 
 ```html
-<span class="badge">primary by default</span>
-<span class="badge color-danger">danger</span>
+<span class="badge">primary by default</span> <span class="badge color-danger">danger</span>
 ```
 
 > **Note:** inside a `.color-{name}` element, `--color-light` and `--color-dark` are the `light` and `dark` variants of
@@ -255,13 +254,13 @@ it.
 
 All the defaults live in [`src/variables`](src/variables/index.scss).
 
-| Map                                                              | Purpose                                              |
-| ---------------------------------------------------------------- | ---------------------------------------------------- |
-| `$colors_light`, `$colors_dark`, `$colors_contrast`              | Color name → color, for each scheme                  |
-| `$colors_config_light`                                           | Variant name → amount (see [variants](#variants))    |
-| `$colors_opposed_light`, `$colors_opposed_dark`, `$colors_opposed_contrast` | Contrast rules for each scheme            |
-| `$light`, `$dark`, `$contrast`                                   | Groups the `colors`, `config` and `opposed` maps of a scheme |
-| `$colors_scheme`                                                 | Scheme name → scheme map. Defines which schemes are generated |
+| Map                                                                         | Purpose                                                       |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `$colors_light`, `$colors_dark`, `$colors_contrast`                         | Color name → color, for each scheme                           |
+| `$colors_config_light`                                                      | Variant name → amount (see [variants](#variants))             |
+| `$colors_opposed_light`, `$colors_opposed_dark`, `$colors_opposed_contrast` | Contrast rules for each scheme                                |
+| `$light`, `$dark`, `$contrast`                                              | Groups the `colors`, `config` and `opposed` maps of a scheme  |
+| `$colors_scheme`                                                            | Scheme name → scheme map. Defines which schemes are generated |
 
 The variant amounts are read from `$colors_config_light` for every scheme.
 
@@ -272,7 +271,8 @@ color name and the value is the color used as its contrast; `default` applies to
 
 ```scss
 $colors_opposed_light: (
-    light: primary, // on top of `light`, use `primary`
+    light: primary,
+    // on top of `light`, use `primary`
     default: light // on top of any other color, use `light`
 );
 ```
@@ -295,17 +295,17 @@ The functions read the same maps as the generator. In a file compiled on its own
 return the default palette unless that file configures the maps too, with
 `@use 'scss-colors-variables/functions' as scv with (…)`.
 
-| Function                                      | Returns                                                         |
-| --------------------------------------------- | --------------------------------------------------------------- |
-| `color($name, $variant: base, $scheme: light)` | A palette color, optionally one of its variants                 |
-| `opposed($name, $scheme: light)`              | The name of the contrast color for `$name`                      |
-| `stepped($index, $name, $scheme: light)`      | Step `$index` (0–20) of the scale of `$name`                    |
-| `tint($color, $percentage: 15%)`              | `$color` mixed with white                                       |
-| `shade($color, $percentage: 15%)`             | `$color` mixed with black                                       |
-| `light($color, $percentage: 30%)`             | `$color` with more HSL lightness                                |
-| `dark($color, $percentage: 30%)`              | `$color` with less HSL lightness                                |
-| `opacity($color, $amount)`, `trans($color, $amount)`, `lucid($color, $amount)` | `$color` with `$amount` less alpha |
-| `parseRgb($color)`                            | The `r, g, b` channels of `$color`                              |
+| Function                                                                       | Returns                                         |
+| ------------------------------------------------------------------------------ | ----------------------------------------------- |
+| `color($name, $variant: base, $scheme: light)`                                 | A palette color, optionally one of its variants |
+| `opposed($name, $scheme: light)`                                               | The name of the contrast color for `$name`      |
+| `stepped($index, $name, $scheme: light)`                                       | Step `$index` (0–20) of the scale of `$name`    |
+| `tint($color, $percentage: 15%)`                                               | `$color` mixed with white                       |
+| `shade($color, $percentage: 15%)`                                              | `$color` mixed with black                       |
+| `light($color, $percentage: 30%)`                                              | `$color` with more HSL lightness                |
+| `dark($color, $percentage: 30%)`                                               | `$color` with less HSL lightness                |
+| `opacity($color, $amount)`, `trans($color, $amount)`, `lucid($color, $amount)` | `$color` with `$amount` less alpha              |
+| `parseRgb($color)`                                                             | The `r, g, b` channels of `$color`              |
 
 ## Generate from JavaScript
 
@@ -341,10 +341,10 @@ build();
 `generate(options)` returns the CSS as a string; called without options it returns the same CSS as the precompiled
 [`css/index.css`](css/index.css).
 
-| Option    | Default        | Description                                                                |
-| --------- | -------------- | -------------------------------------------------------------------------- |
-| `schemes` | `{}`           | Scheme name → `{ colors, config, opposed }`, or `false` to leave it out    |
-| `style`   | `'compressed'` | Sass output style: `'compressed'` or `'expanded'`                          |
+| Option    | Default        | Description                                                             |
+| --------- | -------------- | ----------------------------------------------------------------------- |
+| `schemes` | `{}`           | Scheme name → `{ colors, config, opposed }`, or `false` to leave it out |
+| `style`   | `'compressed'` | Sass output style: `'compressed'` or `'expanded'`                       |
 
 Each key of a scheme matches one of the [configuration maps](#configuration-maps):
 
