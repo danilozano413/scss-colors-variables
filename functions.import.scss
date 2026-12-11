@@ -1,0 +1,40 @@
+// Import-only file: Sass loads it instead of `functions.scss` when the library is loaded with the legacy `@import` rule.
+// It keeps the old way of customizing working (import the variables, redeclare them as globals, import the library)
+// by copying the global variables of the importing file into the modules. Not used with `@use`.
+// Keep the list of variables in sync with `index.import.scss`.
+@forward 'src/variables';
+@forward 'src/functions';
+@use 'src/variables' as scv;
+
+// global value when the importing file declares one, library value otherwise
+$colors_light: scv.$colors_light !default;
+scv.$colors_light: $colors_light;
+$colors_config_light: scv.$colors_config_light !default;
+scv.$colors_config_light: $colors_config_light;
+$colors_opposed_light: scv.$colors_opposed_light !default;
+scv.$colors_opposed_light: $colors_opposed_light;
+$light: scv.$light !default;
+scv.$light: $light;
+$colors_dark: scv.$colors_dark !default;
+scv.$colors_dark: $colors_dark;
+$colors_config_dark: scv.$colors_config_dark !default;
+scv.$colors_config_dark: $colors_config_dark;
+$colors_opposed_dark: scv.$colors_opposed_dark !default;
+scv.$colors_opposed_dark: $colors_opposed_dark;
+$dark: scv.$dark !default;
+scv.$dark: $dark;
+$colors_contrast: scv.$colors_contrast !default;
+scv.$colors_contrast: $colors_contrast;
+$colors_config_contrast: scv.$colors_config_contrast !default;
+scv.$colors_config_contrast: $colors_config_contrast;
+$colors_opposed_contrast: scv.$colors_opposed_contrast !default;
+scv.$colors_opposed_contrast: $colors_opposed_contrast;
+$contrast: scv.$contrast !default;
+scv.$contrast: $contrast;
+$colors_scheme: scv.$colors_scheme !default;
+scv.$colors_scheme: $colors_scheme;
+
+// derived maps always follow the light scheme, as they did with `@import`
+scv.$colors_base: $colors_light;
+scv.$colors_opposed: $colors_opposed_light;
+scv.$colors_config: $colors_config_light;

@@ -5,7 +5,9 @@
     "main": "index.scss",
     "files": [
         "index.scss",
+        "index.import.scss",
         "functions.scss",
+        "functions.import.scss",
         "variables.scss",
         "src",
         "css",

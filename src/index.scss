@@ -1,1 +1,3 @@
-@import './generator';
+@forward './variables';
+@forward './functions';
+@use './generator';

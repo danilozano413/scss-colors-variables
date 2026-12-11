@@ -37,16 +37,16 @@ precompiled CSS has no requirements.
 
 ## Usage
 
-Import the SCSS sources in your global style file. Use this option if you want to [set your own colors](#set-your-colors):
+Load the SCSS sources in your global style file. Use this option if you want to [set your own colors](#set-your-colors):
 
 ```scss
-@import 'scss-colors-variables';
+@use 'scss-colors-variables';
 ```
 
-Or import the precompiled CSS, which ships the default palette:
+Or load the precompiled CSS, which ships the default palette:
 
 ```scss
-@import 'scss-colors-variables/css';
+@use 'scss-colors-variables/css';
 ```
 
 Then use the variables anywhere:
@@ -68,9 +68,9 @@ Then use the variables anywhere:
 }
 ```
 
-> **Note:** the library uses the Sass `@import` rule, which Dart Sass reports as deprecated. Until the library moves to
-> the module system you can hide the warning with the `silenceDeprecations: ['import']` Sass option (or the
-> `--silence-deprecation=import` CLI flag).
+> **Note:** the library is built on the Sass module system (`@use` / `@forward`) and no longer raises the `@import`
+> deprecation warning. Loading it with `@import` [still works](#legacy-import), but Dart Sass reports that rule as
+> deprecated in your own files.
 
 ## Generated variables
 
@@ -188,68 +188,68 @@ color to generic variables, so a component can be written once and colored with 
 
 ## Set your colors
 
-Customization needs the SCSS sources, not the precompiled CSS. In your global style file:
-
-1. import the library variables,
-2. redeclare the maps you want to change,
-3. import the library.
+Customization needs the SCSS sources, not the precompiled CSS. In your global style file, load the library with the
+maps you want to change:
 
 ```scss
-// 1. library variables
-@import 'scss-colors-variables/variables';
-
-// 2. your colors
-$colors_light: (
-    primary: #5260ff,
-    secondary: #3dc2ff,
-    tertiary: #570510,
-    success: #2dd36f,
-    warning: #ffc409,
-    danger: #eb445a,
-    dark: #222428,
-    medium: #92949c,
-    light: #f4f5f8
+@use 'scss-colors-variables' with (
+    $colors_light: (
+        primary: #5260ff,
+        secondary: #3dc2ff,
+        tertiary: #570510,
+        success: #2dd36f,
+        warning: #ffc409,
+        danger: #eb445a,
+        dark: #222428,
+        medium: #92949c,
+        light: #f4f5f8
+    ),
+    $colors_dark: (
+        primary: #6a64ff,
+        secondary: #50c8ff,
+        tertiary: #045023,
+        success: #045023,
+        warning: #a08106,
+        danger: #570510,
+        dark: #f4f5f8,
+        medium: #989aa2,
+        light: #222428
+    )
 );
-
-$light: (
-    colors: $colors_light,
-    config: $colors_config_light,
-    opposed: $colors_opposed_light
-);
-
-$colors_dark: (
-    primary: #6a64ff,
-    secondary: #50c8ff,
-    tertiary: #045023,
-    success: #045023,
-    warning: #a08106,
-    danger: #570510,
-    dark: #f4f5f8,
-    medium: #989aa2,
-    light: #222428
-);
-
-$dark: (
-    colors: $colors_dark,
-    config: $colors_config_dark,
-    opposed: $colors_opposed_dark
-);
-
-$colors_scheme: (
-    light: $light,
-    dark: $dark,
-    contrast: $contrast
-);
-
-// 3. generate the variables
-@import 'scss-colors-variables';
 ```
 
-When you change a `$colors_*` map you must also redeclare its scheme map (`$light`, `$dark` or `$contrast`) and
-`$colors_scheme`, as in the example: they are built from the previous values and are not recalculated.
+Every [configuration map](#configuration-maps) can be set this way. The scheme maps (`$light`, `$dark`, `$contrast`)
+and `$colors_scheme` are built from the maps you pass, so you do not need to redeclare them.
+
+The configuration must be in the first `@use` of the library in the compilation: Sass loads a module only once and
+refuses to configure it afterwards.
 
 You can add your own color names to a map (for example `brand: #ff00ff`) and their variables and helper class are
-generated like the rest. Remove a scheme from `$colors_scheme` to leave it out of the output.
+generated like the rest.
+
+To leave a scheme out of the output, load the variables first, remove it from `$colors_scheme` and then load the
+library:
+
+```scss
+@use 'sass:map';
+@use 'scss-colors-variables/variables' as vars with (
+    $colors_light: (
+        // your colors
+    )
+);
+
+vars.$colors_scheme: map.remove(vars.$colors_scheme, contrast);
+
+@use 'scss-colors-variables';
+```
+
+### Legacy `@import`
+
+Projects that still load the library with `@import` keep working, including the previous way of customizing it
+(import `scss-colors-variables/variables`, redeclare the maps as global variables, import `scss-colors-variables`).
+In that flow the scheme maps and `$colors_scheme` are not recalculated, so they have to be redeclared as well. The
+deprecation warning that Sass prints then comes from the `@import` rules of your files; move them to `@use` to remove
+it.
 
 ### Configuration maps
 
@@ -279,17 +279,21 @@ $colors_opposed_light: (
 
 ## SCSS functions
 
-Import the functions to use the palette in your own SCSS at compile time:
+Load the functions to use the palette in your own SCSS at compile time:
 
 ```scss
-@import 'scss-colors-variables/functions';
+@use 'scss-colors-variables/functions' as scv;
 
 .card {
-    background: color(primary); // #3880ff
-    border-color: color(primary, shade); // rgb(48, 109, 217)
-    color: color(primary, base, dark); // #428cff, from the dark scheme
+    background: scv.color(primary); // #3880ff
+    border-color: scv.color(primary, shade); // rgb(48, 109, 217)
+    color: scv.color(primary, base, dark); // #428cff, from the dark scheme
 }
 ```
+
+The functions read the same maps as the generator. In a file compiled on its own (for example a component style), they
+return the default palette unless that file configures the maps too, with
+`@use 'scss-colors-variables/functions' as scv with (…)`.
 
 | Function                                      | Returns                                                         |
 | --------------------------------------------- | --------------------------------------------------------------- |

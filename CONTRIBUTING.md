@@ -44,11 +44,12 @@ There is no automated test suite: `npm test` is a placeholder that always fails.
 ## Project structure
 
 ```
-index.scss                 Package entry point. Imports src/
-variables.scss             Shortcut to import only the variables (for customization)
-functions.scss             Shortcut to import only the functions
+index.scss                 Package entry point. Forwards src/
+variables.scss             Shortcut to load only the variables (for customization)
+functions.scss             Shortcut to load only the functions (and the variables)
+*.import.scss              Import-only files: keep the legacy `@import` usage working
 src/
-  index.scss               Imports the generator
+  index.scss               Forwards the variables and functions, loads the generator
   generator.scss           Mixins and rules that emit the CSS custom properties
   functions.scss           Color functions: variants, contrast, steps, palette lookup
   variables/
@@ -62,7 +63,7 @@ gulpfile.js                Build: sass + autoprefixer
 
 How the pieces fit:
 
-1. `src/variables` declares the palettes as maps with `!default`, so users can redeclare them.
+1. `src/variables` declares the palettes as maps with `!default`, so users can configure them with `@use … with (…)`.
 2. `src/functions.scss` reads those maps. `color($name, $variant, $scheme)` looks up a color and, for a variant, calls
    the function **with the same name as the variant** (`tint`, `shade`…) through `meta.call`.
 3. `src/generator.scss` loops over the maps and emits the variables in `:root`, in the `prefers-color-scheme` media
@@ -86,7 +87,8 @@ A variant needs three things:
 ### Add a color scheme
 
 Create `src/variables/variables_{name}.scss` with the `$colors_{name}`, `$colors_config_{name}`,
-`$colors_opposed_{name}` and `${name}` maps, import it in `src/variables/index.scss` and add it to `$colors_scheme`.
+`$colors_opposed_{name}` and `${name}` maps, `@forward` and `@use` it in `src/variables/index.scss`, add it to `$colors_scheme` and add its four
+variables to `index.import.scss` and `functions.import.scss`.
 
 ### Public API
 
@@ -101,8 +103,9 @@ Renaming or removing any of them is a breaking change and needs a major version.
 - Use the Sass built-in modules (`sass:color`, `sass:map`, `sass:math`, `sass:meta`) instead of the deprecated global
   functions.
 - Document public functions with [SassDoc](http://sassdoc.com/) comments (`///`).
-- The project files are still loaded with `@import`; do not mix in `@use` / `@forward` for them unless the change is a
-  full migration to the module system.
+- The project files are loaded with `@use` / `@forward`; do not add `@import` rules. `index.import.scss` and
+  `functions.import.scss` are only read when a consumer still uses `@import`: they copy the consumer's global variables
+  into the modules, so every new configurable variable must be added to both.
 
 ## Checking your changes
 
