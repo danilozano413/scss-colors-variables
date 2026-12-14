@@ -5,6 +5,8 @@
 @use 'sass:meta';
 @forward 'src/variables';
 @forward 'src/functions';
+// the mixins were global with `@import`: files that include them (ie. to emit more properties per color) keep working
+@forward 'src/mixins' show colorVariables, colorConfigVariables, colorSteps, colorContent, schemeContent;
 @use 'src/variables' as scv;
 
 // global value when the importing file declares one, library value otherwise

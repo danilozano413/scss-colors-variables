@@ -1,86 +1,7 @@
-@use 'sass:color';
 @use 'sass:map';
-@use 'sass:string';
 @use './variables' as *;
 @use './functions' as *;
-
-/// Shortest CSS notation of a color: `#rrggbb` or `rgba(r,g,b,.a)`
-/// @access private
-/// @param {Color} $color - color to serialize
-/// @return {String} Serialized color
-@function _css($color) {
-    $alpha: color.alpha($color);
-    @if $alpha == 1 {
-        @return string.to-lower-case('#' + string.slice(color.ie-hex-str($color), 4));
-    }
-    $alpha: '#{$alpha}';
-    @if string.slice($alpha, 1, 2) == '0.' {
-        $alpha: string.slice($alpha, 2);
-    }
-    @return 'rgba(#{parseRgb($color)},#{$alpha})';
-}
-
-// name of the css variable for a color variant (`base` has no suffix)
-@function _var($name, $config: base) {
-    @if $config == base {
-        @return '--color-#{'' + $name}';
-    }
-    @return '--color-#{'' + $name}-#{'' + $config}';
-}
-
-// whether any scheme declares a color with this name
-@function _is-color-name($name) {
-    @if map.has-key($colors_base, $name) {
-        @return true;
-    }
-    @each $scheme, $variables in $colors_scheme {
-        @if map.has-key(map.get($variables, 'colors'), $name) {
-            @return true;
-        }
-    }
-    @return false;
-}
-
-@mixin colorVariables($name, $scheme: light) {
-    $opposed: opposed($name, $scheme);
-    $contrast: color($opposed, 'base', $scheme);
-
-    #{_var($name)}:#{_css(color($name, 'base', $scheme))};
-    #{_var($name)}-rgb:#{parseRgb(color($name, 'base', $scheme))};
-    #{_var($name)}-contrast:#{'var(#{_var($opposed)},#{_css($contrast)})'};
-    #{_var($name)}-contrast-rgb:#{parseRgb($contrast)};
-}
-
-@mixin colorConfigVariables($name, $config: base, $scheme: light) {
-    $opposed: opposedConfig($config);
-    $contrast: color($name, $opposed, $scheme);
-
-    #{_var($name, $config)}:#{_css(color($name, $config, $scheme))};
-    #{_var($name, $config)}-rgb:#{parseRgb(color($name, $config, $scheme))};
-    #{_var($name, $config)}-contrast:#{'var(#{_var($name, $opposed)},#{_css($contrast)})'};
-    #{_var($name, $config)}-contrast-rgb:#{parseRgb($contrast)};
-}
-
-@mixin colorSteps($name, $scheme: light) {
-    @for $index from 0 through 20 {
-        #{_var($name)}-step-#{$index * 50}:#{_css(stepped($index, $name, $scheme))};
-    }
-}
-
-@mixin colorContent($name, $scheme: light) {
-    @include colorVariables($name, $scheme);
-    @include colorSteps($name, $scheme);
-
-    @each $config, $value in map.get($colors_scheme, $scheme, 'config') {
-        @include colorConfigVariables($name, $config, $scheme);
-    }
-}
-
-@mixin schemeContent($scheme) {
-    @each $name, $color in map.get($colors_scheme, $scheme, 'colors') {
-        @include colorContent($name, $scheme);
-    }
-}
+@use './mixins' as *;
 
 // `:root` and `body.light` share one block when they hold the same colors
 $_root_is_light: map.has-key($colors_scheme, light) and
@@ -129,16 +50,16 @@ $_root_selector: ':root';
 
     .color-#{'' + $name},
     .color--#{'' + $name} {
-        --color-base:var(#{_var($name)},#{_css(color($name))})!important;
-        --color-base-rgb:var(#{_var($name)}-rgb,#{parseRgb(color($name))})!important;
-        --color-contrast:var(#{_var($name)}-contrast,var(#{_var($opposed)},#{_css(color($opposed))}))!important;
-        --color-contrast-rgb:var(#{_var($name)}-contrast-rgb,#{parseRgb(color($opposed))})!important;
+        --color-base:var(#{css-var($name)},#{css-color(color($name))})!important;
+        --color-base-rgb:var(#{css-var($name)}-rgb,#{parseRgb(color($name))})!important;
+        --color-contrast:var(#{css-var($name)}-contrast,var(#{css-var($opposed)},#{css-color(color($opposed))}))!important;
+        --color-contrast-rgb:var(#{css-var($name)}-contrast-rgb,#{parseRgb(color($opposed))})!important;
 
         // variants live under `--color-base-<variant>`; the short `--color-<variant>` alias is kept
         // only when it does not shadow a color of the same name (ie. `--color-light`, `--color-dark`)
         @each $config, $value in $colors_config {
-            --color-base-#{'' + $config}:var(#{_var($name, $config)},#{_css(color($name, $config))})!important;
-            @if not _is-color-name($config) {
+            --color-base-#{'' + $config}:var(#{css-var($name, $config)},#{css-color(color($name, $config))})!important;
+            @if not is-color-name($config) {
                 --color-#{'' + $config}:var(--color-base-#{'' + $config})!important;
             }
         }
