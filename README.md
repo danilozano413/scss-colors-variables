@@ -250,6 +250,9 @@ In that flow the scheme maps and `$colors_scheme` are not recalculated, so they 
 deprecation warning that Sass prints then comes from the `@import` rules of your files; move them to `@use` to remove
 it.
 
+The mixins that emit the properties of a color (`colorVariables`, `colorConfigVariables`, `colorSteps`,
+`colorContent` and `schemeContent`) stay global with `@import`, as they were before the module system.
+
 ### Configuration maps
 
 All the defaults live in [`src/variables`](src/variables/index.scss).

@@ -1,0 +1,84 @@
+// Mixins that emit the custom properties of a color, and the helpers they share with the generator.
+// The variables are read when a mixin is included, so this file can be loaded before they are configured.
+@use 'sass:color';
+@use 'sass:map';
+@use 'sass:string';
+@use './variables' as *;
+@use './functions' as *;
+
+/// Shortest CSS notation of a color: `#rrggbb` or `rgba(r,g,b,.a)`
+/// @param {Color} $color - color to serialize
+/// @return {String} Serialized color
+@function css-color($color) {
+    $alpha: color.alpha($color);
+    @if $alpha == 1 {
+        @return string.to-lower-case('#' + string.slice(color.ie-hex-str($color), 4));
+    }
+    $alpha: '#{$alpha}';
+    @if string.slice($alpha, 1, 2) == '0.' {
+        $alpha: string.slice($alpha, 2);
+    }
+    @return 'rgba(#{parseRgb($color)},#{$alpha})';
+}
+
+// name of the css variable for a color variant (`base` has no suffix)
+@function css-var($name, $config: base) {
+    @if $config == base {
+        @return '--color-#{'' + $name}';
+    }
+    @return '--color-#{'' + $name}-#{'' + $config}';
+}
+
+// whether any scheme declares a color with this name
+@function is-color-name($name) {
+    @if map.has-key($colors_base, $name) {
+        @return true;
+    }
+    @each $scheme, $variables in $colors_scheme {
+        @if map.has-key(map.get($variables, 'colors'), $name) {
+            @return true;
+        }
+    }
+    @return false;
+}
+
+@mixin colorVariables($name, $scheme: light) {
+    $opposed: opposed($name, $scheme);
+    $contrast: color($opposed, 'base', $scheme);
+
+    #{css-var($name)}:#{css-color(color($name, 'base', $scheme))};
+    #{css-var($name)}-rgb:#{parseRgb(color($name, 'base', $scheme))};
+    #{css-var($name)}-contrast:#{'var(#{css-var($opposed)},#{css-color($contrast)})'};
+    #{css-var($name)}-contrast-rgb:#{parseRgb($contrast)};
+}
+
+@mixin colorConfigVariables($name, $config: base, $scheme: light) {
+    $opposed: opposedConfig($config);
+    $contrast: color($name, $opposed, $scheme);
+
+    #{css-var($name, $config)}:#{css-color(color($name, $config, $scheme))};
+    #{css-var($name, $config)}-rgb:#{parseRgb(color($name, $config, $scheme))};
+    #{css-var($name, $config)}-contrast:#{'var(#{css-var($name, $opposed)},#{css-color($contrast)})'};
+    #{css-var($name, $config)}-contrast-rgb:#{parseRgb($contrast)};
+}
+
+@mixin colorSteps($name, $scheme: light) {
+    @for $index from 0 through 20 {
+        #{css-var($name)}-step-#{$index * 50}:#{css-color(stepped($index, $name, $scheme))};
+    }
+}
+
+@mixin colorContent($name, $scheme: light) {
+    @include colorVariables($name, $scheme);
+    @include colorSteps($name, $scheme);
+
+    @each $config, $value in map.get($colors_scheme, $scheme, 'config') {
+        @include colorConfigVariables($name, $config, $scheme);
+    }
+}
+
+@mixin schemeContent($scheme) {
+    @each $name, $color in map.get($colors_scheme, $scheme, 'colors') {
+        @include colorContent($name, $scheme);
+    }
+}
